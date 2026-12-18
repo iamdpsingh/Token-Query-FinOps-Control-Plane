@@ -3,6 +3,8 @@
 Read `AGENTS.md` and `CONSTRAINTS.md` in full before planning or writing any code.
 
 - **Canonical Engineering Rules & Repo Map:** [AGENTS.md](./AGENTS.md)
+- **Compact Multi-Agent Context Pack:** [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md)
+- **Live Project Status & Blockers:** [STATUS.md](./STATUS.md)
 - **Mechanically Enforced Quality Bar:** [CONSTRAINTS.md](./CONSTRAINTS.md) — **Do not weaken it to make a change pass.**
 - **Master V1 Specification:** [SPEC.md](./SPEC.md)
 - **Decision & Assumption Register:** [DECISIONS.md](./DECISIONS.md)

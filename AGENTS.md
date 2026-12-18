@@ -75,6 +75,8 @@ make check-full         # Full CI gate: check-fast + test + dbt-test + tf-valida
 finops-control-plane/
 ├── AGENTS.md                       # This file (canonical agent rules)
 ├── CLAUDE.md                       # Pointer for Claude Code harness
+├── PROJECT_CONTEXT.md              # Compact multi-agent onboarding & file pointer pack
+├── STATUS.md                       # Live phase tracker, blockers & session handoff log
 ├── CONSTRAINTS.md                  # Mechanically enforced quality bar
 ├── DESIGN.md                       # Visual design tokens (Linear-inspired FinOps UI)
 ├── SPEC.md                         # Master V1 specification
@@ -180,8 +182,8 @@ class BudgetStore(Protocol):
 ## 7. Context Packing & Session Handoff Protocol
 
 When switching tasks or ending a session (per `context-engineering`):
-1. Load only: `AGENTS.md` + `CONSTRAINTS.md` + the single relevant module section of `SPEC.md` + the 2–5 files listed in the active task of `tasks/todo.md` (<2,000 lines total working context).
-2. Before ending a session at a task boundary, update `tasks/todo.md` with:
+1. Load only: `AGENTS.md` + `PROJECT_CONTEXT.md` + `STATUS.md` + `CONSTRAINTS.md` + the single relevant module section of `SPEC.md` + the 2–5 files listed in the active task of `tasks/todo.md` (<2,000 lines total working context).
+2. Before ending a session at a task boundary, update `STATUS.md`, `PROJECT_CONTEXT.md` (if architecture/invariants changed), and `tasks/todo.md` with:
    - Completed task checkboxes
    - Exact verification commands run and pass/fail outcomes
    - Any newly discovered risks or open questions (never leave silent TODOs in code)
