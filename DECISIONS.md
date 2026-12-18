@@ -16,21 +16,16 @@ These decisions are explicitly authorized by the project blueprint and user dire
 | **D-004** | **Trunk-Based GitHub Workflow with Small Atomic Commits & PRs** | Every logical unit ships on a short-lived branch with Conventional Commits and merges via `gh pr merge --merge --delete-branch` | [AGENTS.md §8](./AGENTS.md#8-git--github-pull-request-workflow-mandatory) |
 | **D-005** | **Mechanically Enforced Quality Contract (`CONSTRAINTS.md`)** | Zero `# noqa`/`# type: ignore`, `mypy --strict`, `ruff`, `gitleaks --redact`, `pytest ≥85%`, `semgrep`, `osv-scanner`, `dbt test`, `terraform validate`, Golden Eval CI gates | [CONSTRAINTS.md](./CONSTRAINTS.md) |
 | **D-006** | **Commercial Zero-Error Security & Isolation Standard** | Strict multi-tenant isolation (`tenant_id + cache_scope_key`), SHA-256 hashed API keys, PII-free telemetry (`LOG_PROMPT_CONTENT=false`), integer micro-USD currency math | [docs/RESEARCH_AND_LEAK_AUDIT.md](./docs/RESEARCH_AND_LEAK_AUDIT.md) |
+| **D-007** | **V1 Admin UI Surface (`Q-001` Resolved)** | Pre-provisioned Grafana FinOps dashboard + lightweight single-page Playground/Policy Console styled with `DESIGN.md` | [DESIGN.md](./DESIGN.md) |
+| **D-008** | **Default Local LLM Upstream (`Q-002` Resolved)** | Deterministic zero-dependency Mock LLM default for 60s `make demo` & CI, with `LLM_BACKEND=ollama` opt-in profile | [SPEC.md](./SPEC.md) |
+| **D-009** | **Default Redis Outage Degraded Policy (`Q-003` Resolved)** | `fail_closed` (`HTTP 503`) for hard-cap budgets (opt-in `local_fallback` per tenant) and `fail_open` (`BYPASS_DEGRADED`) for semantic cache | [docs/SYSTEM_DESIGN.md](./docs/SYSTEM_DESIGN.md) |
+| **D-010** | **Core Architecture Decisions (`P-001`–`P-006` Approved)** | Approved 2-tier guarded `pgvector` semantic cache + local ONNX, atomic Redis Lua Reserve-Execute-Reconcile + async outbox ledger, hybrid sargable `sqlglot` + `dry_run` guard, OTel `gen_ai.*`, `DESIGN.md`, and modular monolith | [ADR-001](./docs/decisions/ADR-001-hexagonal-adapter-gcp-portability.md)–[ADR-004](./docs/decisions/ADR-004-sqlglot-sargable-ast-and-dryrun-cost-guard.md) |
 
 ---
 
-## 2. Proposed Decisions (Awaiting Product Owner Sign-Off Before Phase 1 Code)
+## 2. Proposed Decisions (Pending Product Owner Sign-Off)
 
-These architectural and product decisions are recommended by Senior Architecture Review and documented in detail in our ADRs and `SPEC.md`:
-
-| ID | Proposed Decision | Key Trade-Off | Reference | Status |
-|---|---|---|---|---|
-| **P-001** | **2-Tier Semantic Cache (L1 Redis Exact + L2 `pgvector` HNSW) with Local FastEmbed ONNX (`BAAI/bge-small-en-v1.5`) + Deterministic Entity/Slot Guard** | Adds ~120 MB ONNX model to container image in exchange for ~7–13ms CPU embeddings (\$0 API fee) and ≤1.5% semantic drift | [ADR-002](./docs/decisions/ADR-002-semantic-cache-isolation-and-entity-guards.md) | `Proposed` |
-| **P-002** | **Atomic Redis Lua Reserve-Execute-Reconcile Budgets + Async Outbox Ledger (`Redis Streams` local / `Cloud Pub/Sub` GCP)** | Introduces 120s lease reaper + 1–5s eventual dashboard lag in exchange for 0% concurrent budget overrun and zero DuckDB write-lock contention | [ADR-003](./docs/decisions/ADR-003-atomic-budget-reserve-reconcile-and-async-ledger.md) | `Proposed` |
-| **P-003** | **Hybrid `sqlglot` Sargable CNF AST Analyzer + DuckDB `EXPLAIN` / BigQuery `dry_run` (+10 MiB min billing) with Non-Mutating Rewrite Suggestions** | Requires maintaining table catalog metadata locally; preserves 100% analyst trust by never silently altering executed SQL | [ADR-004](./docs/decisions/ADR-004-sqlglot-sargable-ast-and-dryrun-cost-guard.md) | `Proposed` |
-| **P-004** | **OpenTelemetry GenAI (`gen_ai.*`) Semantic Conventions + Bounded-Cardinality Prometheus Metrics** | Forbids `tenant_id`/`request_id` as Prometheus labels (kept in logs/traces only) to prevent time-series cardinality explosion | [docs/OBSERVABILITY_AND_RUNBOOKS.md](./docs/OBSERVABILITY_AND_RUNBOOKS.md) | `Proposed` |
-| **P-005** | **Linear-Inspired Dark FinOps Design System (`DESIGN.md`)** | Standardizes Grafana panels and Admin UI on `#010102`/`#0f1011` surface ladder, `#5e6ad2` focus accent, and `JetBrains Mono` `tabular-nums` | [DESIGN.md](./DESIGN.md) | `Proposed` |
-| **P-006** | **Modular Monolith Control Plane for V1** | Single FastAPI deployment + separate `LedgerWorker` process instead of premature microservices; scales horizontally behind Cloud Run | [docs/SYSTEM_DESIGN.md](./docs/SYSTEM_DESIGN.md) | `Proposed` |
+*All V1 proposed architecture decisions (`P-001`–`P-006`) have been approved and promoted to `D-010` on 2026-12-19.*
 
 ---
 
@@ -44,13 +39,9 @@ These architectural and product decisions are recommended by Senior Architecture
 
 ---
 
-## 4. Unresolved Questions (Decision Gate for Phase 1)
+## 4. Unresolved Questions
 
-| ID | Question | Options | Recommended Default |
-|---|---|---|---|
-| **Q-001** | **V1 Admin UI Surface** | (A) Pre-provisioned Grafana + REST Admin API only · (B) Grafana + lightweight single-page Playground/Policy Console styled with `DESIGN.md` | **Option B** (stronger live B2B/recruiter demo) |
-| **Q-002** | **Default Local LLM Upstream for `make demo`** | (A) Deterministic zero-dependency Mock LLM default + optional `LLM_BACKEND=ollama` profile · (B) Require local Ollama weights download | **Option A** (60s reproducible offline demo & CI) |
-| **Q-003** | **Default Behavior When Redis Is Down** | (A) `fail_closed` (`HTTP 503`) for hard-cap budgets + `fail_open` for semantic cache · (B) `local_fallback` in-memory bucket by default | **Option A** (protects hard spend guarantee; `local_fallback` remains opt-in per tenant) |
+*None — `Q-001`, `Q-002`, and `Q-003` resolved on 2026-12-19 (`D-007`–`D-009`).*
 
 ---
 
@@ -66,3 +57,4 @@ These architectural and product decisions are recommended by Senior Architecture
 ## 6. Append-Only Decision Change Log
 
 - **2026-12-18:** Initialized `DECISIONS.md` capturing locked V1 boundaries (`D-001`–`D-006`), proposed architecture decisions (`P-001`–`P-006`), working assumptions, ADR index, and Phase 1 approval gate questions (`Q-001`–`Q-003`).
+- **2026-12-19:** Product owner authorized Phase 1 build with recommended defaults (`D-007`–`D-010`) and switched GitHub workflow to agent-raised PRs merged by owner.
