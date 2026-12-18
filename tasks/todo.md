@@ -23,12 +23,12 @@
 ### Task 2: Domain Models, Micro-USD Math & Versioned Pricing Catalog
 **Description:** Implement pure zero-I/O domain entities (`ChatRequest`, `ChatResponse`, `TokenUsage`, `BudgetReservation`, `CacheEntry`, `LedgerEvent`, `SqlVerdict`), integer micro-USD currency math, structured `FinOpsError` hierarchy, and effective-dated `model_pricing_catalog` supporting input, cached-input, output, and reasoning tokens.
 **Acceptance criteria:**
-- [ ] Zero `float` usage in any cost/budget calculation
-- [ ] Accurate micro-USD calculation for standard, prompt-cached, reasoning, and `$0` cache-hit calls
-- [ ] `src/finops/domain/` has zero third-party I/O imports
+- [x] Zero `float` usage in any cost/budget calculation
+- [x] Accurate micro-USD calculation for standard, prompt-cached, reasoning, and `$0` cache-hit calls (+ BigQuery 10 MiB min billing)
+- [x] `src/finops/domain/` has zero third-party I/O imports (`lint-imports` 3/3 kept)
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/unit/test_pricing.py tests/unit/test_domain_models.py`
-- [ ] Fast check: `make check-fast`
+- [x] Tests pass: `uv run pytest tests/unit/test_pricing.py tests/unit/test_domain_models.py` (17 passed, 96.33% coverage)
+- [x] Fast check: `make check-fast` (ruff + mypy --strict + lint-imports all green)
 **Dependencies:** Task 1
 **Files likely touched:** `src/finops/domain/models.py`, `src/finops/domain/errors.py`, `src/finops/domain/pricing.py`, `tests/unit/test_pricing.py`, `tests/unit/test_domain_models.py`
 **Estimated scope:** Medium (5 files)
