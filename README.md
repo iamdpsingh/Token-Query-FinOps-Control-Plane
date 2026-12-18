@@ -73,3 +73,11 @@ make check-full
 
 - **Phase 0 (Research, Leak Audit, Architecture, Spec & Agent Workflow Contracts):** **Complete — Ready for Spec Approval**
 - **Phase 1–4 (Code, dbt, Terraform, Evals, Benchmarks):** Pending approval of [SPEC.md](./SPEC.md) open questions.
+
+---
+
+## Security, Contributing & License
+
+- **Security Policy:** See [SECURITY.md](./SECURITY.md) for private vulnerability disclosure and built-in multi-tenant isolation controls.
+- **Contributing:** See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, Trunk-Based PR workflow, and mandatory CI quality gates.
+- **License:** Licensed under the [Apache License 2.0](./LICENSE) — **Copyright © 2026 Dhruv Pratap Singh ([@iamdpsingh](https://github.com/iamdpsingh))**.
