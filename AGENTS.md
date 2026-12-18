@@ -78,6 +78,8 @@ finops-control-plane/
 ├── CONSTRAINTS.md                  # Mechanically enforced quality bar
 ├── DESIGN.md                       # Visual design tokens (Linear-inspired FinOps UI)
 ├── SPEC.md                         # Master V1 specification
+├── DECISIONS.md                    # Approved vs Proposed decisions, assumptions & open questions
+├── FLOW.md                         # End-to-end user, data, failure & PR workflow diagrams
 ├── spec/
 │   └── capability-map.md           # Non-cyclic module DAG and build order
 ├── docs/

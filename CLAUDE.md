@@ -5,6 +5,8 @@ Read `AGENTS.md` and `CONSTRAINTS.md` in full before planning or writing any cod
 - **Canonical Engineering Rules & Repo Map:** [AGENTS.md](./AGENTS.md)
 - **Mechanically Enforced Quality Bar:** [CONSTRAINTS.md](./CONSTRAINTS.md) — **Do not weaken it to make a change pass.**
 - **Master V1 Specification:** [SPEC.md](./SPEC.md)
+- **Decision & Assumption Register:** [DECISIONS.md](./DECISIONS.md)
+- **End-to-End Flows:** [FLOW.md](./FLOW.md)
 - **Module DAG & Build Order:** [spec/capability-map.md](./spec/capability-map.md)
 - **Visual Design Tokens (UI/Dashboard):** [DESIGN.md](./DESIGN.md)
 - **Active Plan & Tasks:** [tasks/plan.md](./tasks/plan.md) and [tasks/todo.md](./tasks/todo.md)
