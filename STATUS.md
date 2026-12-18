@@ -1,8 +1,8 @@
 # STATUS.md — Live Project Status & Session Handoff Log
 
 > **Last Updated:** 2026-12-19  
-> **Active Branch / Default:** `chore/phase1-task1-scaffold` (PR `#20` targeting `main`)  
-> **Current Phase:** **Phase 1 In Progress — Task 1 (Project Scaffold, Tooling, Makefile & Local Docker Stack)**
+> **Active Branch / Default:** `feat/phase1-task2-domain-pricing` (PR `#21` targeting `main`)  
+> **Current Phase:** **Phase 1 In Progress — Task 2 Ready for Review (Domain Models, Micro-USD Math & Pricing Catalog)**
 
 ---
 
@@ -11,7 +11,7 @@
 | Phase | Scope | Status | Verification Gate |
 |---|---|---|---|
 | **Phase 0: Research, Architecture, Specs & Governance** | Market research, 12-leak audit, System Design, API/DB contracts, ADRs, Observability, Evals, Design System, Agent Workflow & OSS Governance | **DONE** | All 23 repository docs committed via small PRs (`#1`–`#18`), all markdown links verified, Apache-2.0 detected on GitHub |
-| **Phase 1: Foundation & Contracts (`T1`–`T3`)** | `pyproject.toml`, `Makefile`, Docker Compose stack, pure domain models, micro-USD pricing, 7 Hexagonal ports, OTel/logging | **IN PROGRESS (T1)** | `make check-fast && make test` |
+| **Phase 1: Foundation & Contracts (`T1`–`T3`)** | `pyproject.toml`, `Makefile`, Docker Compose stack, pure domain models, micro-USD pricing, 7 Hexagonal ports, OTel/logging | **IN PROGRESS (T1 merged, T2 PR #21 open)** | `make check-fast && make test` |
 | **Phase 2: Money & Semantic Cache (`T4`–`T7`)** | Hashed API keys, atomic idempotency, Redis Lua Reserve-Execute-Reconcile, entity/slot guard, `pgvector` HNSW + FastEmbed + single-flight | **PENDING** | 50x concurrency budget test (`$0` overrun) + 50x stampede test (`1` call) + `0%` tenant leak |
 | **Phase 3: LLM Gateway & SQL Guard (`T8`–`T12`)** | `/v1/chat/completions` (sync + SSE), complexity router, circuit breakers, `/v1/sql/*` sargable `sqlglot` AST + DuckDB/BigQuery `dry_run` | **PENDING** | OpenAI SDK contract parity + 10 MiB billing test + admin API tests |
 | **Phase 4: Ledger, dbt, Terraform, Evals & Benchmark (`T13`–`T16`)** | Async Redis Streams/PubSub `LedgerWorker`, dbt marts, Grafana dashboard, GCP Terraform + CI, 500-prompt + 100-SQL evals, 5k benchmark, `make demo` | **PENDING** | `make demo && make eval && make benchmark && make check-full` |
@@ -34,6 +34,7 @@
 - **PR `#11`–`#13`:** `DECISIONS.md`, `FLOW.md`, and cross-links across root index files
 - **PR `#14`–`#16`:** `SECURITY.md`, `CONTRIBUTING.md`, `LICENSE` (Apache-2.0 — Dhruv Pratap Singh), and README governance section
 - **PR `#17`–`#18`:** `PROJECT_CONTEXT.md` and `STATUS.md` (multi-agent handoff pack)
+- **PR `#19`–`#20`:** Index links + Phase 1 Task 1 (`pyproject.toml`, `uv.lock`, Hexagonal layout, `import-linter`, `Makefile`, local Docker Compose stack)
 
 ---
 
@@ -43,11 +44,11 @@
 |---|---|---|
 | Markdown Relative Link Audit | 2026-12-19 | **PASS** (0 broken links) |
 | GitHub License Detection | 2026-12-19 | **PASS** (`Apache License 2.0`) |
-| `make check-fast` / `make test` | Not yet created | Scheduled in **Phase 1 — Task 1** |
+| `make check-fast` / `make test` | 2026-12-19 | **PASS** (17 passed, `96.33%` coverage, `mypy --strict` 0 errors, `lint-imports` 3/3 kept) |
 
 ---
 
 ## 5. Next Recommended Action
 
-1. Owner reviews and merges **PR `#20`** (`chore/phase1-task1-scaffold`).
-2. Proceed immediately to **Phase 1, Task 2** (pure domain models, micro-USD math, and versioned pricing catalog + TDD unit suite) on branch `feat/phase1-task2-domain-pricing`.
+1. Owner reviews and merges **PR `#21`** (`feat/phase1-task2-domain-pricing`).
+2. Proceed immediately to **Phase 1, Task 3** (7 Hexagonal `Protocol` ports, `pydantic-settings`, PII-free structured JSON logging, and OTel GenAI `gen_ai.*` + bounded Prometheus metrics) on branch `feat/phase1-task3-ports-and-telemetry`.
