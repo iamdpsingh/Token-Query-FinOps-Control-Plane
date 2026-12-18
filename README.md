@@ -34,6 +34,7 @@ All architecture, research, specifications, ADRs, and agent governance contracts
 | Document | Purpose |
 |---|---|
 | [AGENTS.md](./AGENTS.md) & [CLAUDE.md](./CLAUDE.md) | Persistent engineering operating contract, Hexagonal boundary rules, commands, and session handoff protocol |
+| [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) & [STATUS.md](./STATUS.md) | Compact multi-agent onboarding context pack and live phase/blocker/handoff status tracker |
 | [CONSTRAINTS.md](./CONSTRAINTS.md) | Mechanically enforced quality bar (static types, lint, secrets, coverage, Semgrep, OSV, Terraform, Golden Eval gates) |
 | [SPEC.md](./SPEC.md) | Master V1 product specification, scope boundaries, V2 deferred backlog, and open decisions |
 | [DECISIONS.md](./DECISIONS.md) | Root decision register separating Approved Decisions, Proposed Decisions, Assumptions, and Open Questions |
