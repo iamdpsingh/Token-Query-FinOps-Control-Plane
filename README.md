@@ -36,6 +36,8 @@ All architecture, research, specifications, ADRs, and agent governance contracts
 | [AGENTS.md](./AGENTS.md) & [CLAUDE.md](./CLAUDE.md) | Persistent engineering operating contract, Hexagonal boundary rules, commands, and session handoff protocol |
 | [CONSTRAINTS.md](./CONSTRAINTS.md) | Mechanically enforced quality bar (static types, lint, secrets, coverage, Semgrep, OSV, Terraform, Golden Eval gates) |
 | [SPEC.md](./SPEC.md) | Master V1 product specification, scope boundaries, V2 deferred backlog, and open decisions |
+| [DECISIONS.md](./DECISIONS.md) | Root decision register separating Approved Decisions, Proposed Decisions, Assumptions, and Open Questions |
+| [FLOW.md](./FLOW.md) | End-to-end visual flows (onboarding, LLM hot path, SQL interception, cold-path ledger, failure recovery, PR loop) |
 | [spec/capability-map.md](./spec/capability-map.md) | Non-cyclic 6-module capability DAG and bottom-up build order |
 | [DESIGN.md](./DESIGN.md) | Linear-inspired dark FinOps visual design system (surface ladder, WCAG AA contrast, tabular-nums ledger styling) |
 | [docs/RESEARCH_AND_LEAK_AUDIT.md](./docs/RESEARCH_AND_LEAK_AUDIT.md) | Market positioning, ROI math, and **12-Leak Production Gap Audit** sealing real-world gateway & SQL failure modes |
