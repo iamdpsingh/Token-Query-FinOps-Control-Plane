@@ -34,23 +34,23 @@
 **Estimated scope:** Medium (5 files)
 
 ### Task 3: Hexagonal Ports (`typing.Protocol`), Config Settings & Telemetry Primitives
-**Description:** Define all 7 Hexagonal `Protocol` interfaces in `src/finops/ports/`, Pydantic `Settings` (`CLOUD_PROVIDER=local|gcp`), structured JSON logger (`request_id` + `entry_point`, zero prompt/key logging), and OTel GenAI (`gen_ai.*`) + bounded-cardinality Prometheus metrics setup.
+**Description:** Define all Hexagonal `Protocol` interfaces in `src/finops/ports/`, Pydantic `Settings` (`CLOUD_PROVIDER=local|gcp`), structured JSON logger (`request_id` + `entry_point`, zero prompt/key logging), and OTel GenAI (`gen_ai.*`) + bounded-cardinality Prometheus metrics setup.
 **Acceptance criteria:**
-- [ ] All 7 ports match [docs/API_CONTRACTS.md](../docs/API_CONTRACTS.md#3-hexagonal-port-contracts-srcfinopsports) verbatim
-- [ ] Structured logger strips/forbids `Authorization`, raw prompts, and API secrets
-- [ ] Metric definitions enforce bounded enum labels only (no `tenant_id` or `request_id` labels)
+- [x] All 7 core ports (+ `TenantKeyStore`, `IdempotencyStore`) match [docs/API_CONTRACTS.md](../docs/API_CONTRACTS.md#3-hexagonal-port-contracts-srcfinopsports) verbatim
+- [x] Structured logger strips/forbids `Authorization`, raw prompts, and API secrets
+- [x] Metric definitions enforce bounded enum labels only (no `tenant_id` or `request_id` labels)
 **Verification:**
-- [ ] Tests pass: `uv run pytest tests/unit/test_telemetry.py tests/unit/test_settings.py`
-- [ ] Fast check: `make check-fast`
+- [x] Tests pass: `uv run pytest tests/unit/test_telemetry.py tests/unit/test_settings.py` (25 total unit tests passed, 96.10% coverage)
+- [x] Fast check: `make check-fast` (ruff + mypy --strict + lint-imports 3/3 kept)
 **Dependencies:** Task 2
-**Files likely touched:** `src/finops/ports/interfaces.py`, `src/finops/api/settings.py`, `src/finops/telemetry/logging.py`, `src/finops/telemetry/metrics.py`, `tests/unit/test_telemetry.py`
+**Files likely touched:** `src/finops/ports/interfaces.py`, `src/finops/api/settings.py`, `src/finops/telemetry/logging.py`, `src/finops/telemetry/metrics.py`, `tests/unit/test_telemetry.py`, `tests/unit/test_settings.py`
 **Estimated scope:** Medium (5 files)
 
 ### Checkpoint 1: Foundation Ready
-- [ ] `make check-fast` passes in <5s
-- [ ] `make test` passes with ≥85% coverage
-- [ ] Local Docker Compose stack is healthy
-- [ ] Human review before starting Phase 2
+- [x] `make check-fast` passes in <5s (`ruff`, `mypy --strict`, `lint-imports` 3/3 kept)
+- [x] `make test` passes with ≥85% coverage (**96.10%** measured)
+- [ ] Local Docker Compose stack is healthy *(configs validated; pending Docker Desktop / CI runner)*
+- [ ] Human review & merge of PR `#22` before starting Phase 2
 
 ---
 
