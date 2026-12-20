@@ -147,6 +147,16 @@ def default_pricing_catalog() -> ModelPricingCatalog:
                 reasoning_micro_usd_per_1m=400_000,
             ),
             ModelPrice(
+                model_id="gemini-2.5-flash",
+                provider="gcp.vertex_ai",
+                pricing_version="2026-01",
+                effective_from=eff,
+                input_micro_usd_per_1m=150_000,
+                cached_input_micro_usd_per_1m=37_500,
+                output_micro_usd_per_1m=600_000,
+                reasoning_micro_usd_per_1m=600_000,
+            ),
+            ModelPrice(
                 model_id="gemini-2.5-pro",
                 provider="gcp.vertex_ai",
                 pricing_version="2026-01",
