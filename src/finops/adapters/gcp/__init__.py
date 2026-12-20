@@ -1,1 +1,1 @@
-"""Google Cloud Platform (<30-min swap) infrastructure adapters."""
+"""GCP production adapters conforming to FinOps Hexagonal Ports."""
