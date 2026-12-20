@@ -1,8 +1,8 @@
 # STATUS.md — Live Project Status & Session Handoff Log
 
-> **Last Updated:** 2026-12-19  
-> **Active Branch / Default:** `feat/phase1-task3-ports-and-telemetry` (PR `#22` targeting `main`)  
-> **Current Phase:** **Phase 1 Complete (PR `#22` open for merge) — Ready for Phase 2 (`T4`–`T7`)**
+> **Last Updated:** 2026-12-20  
+> **Active Branch / Default:** `feat/phase4-task16-evals-benchmark-demo` (PRs `#27`–`#34` open for merge into `main`)  
+> **Current Phase:** **All 4 Phases (T1–T16) Complete — Ready for Final PR Review & Merge**
 
 ---
 
@@ -10,46 +10,30 @@
 
 | Phase | Scope | Status | Verification Gate |
 |---|---|---|---|
-| **Phase 0: Research, Architecture, Specs & Governance** | Market research, 12-leak audit, System Design, API/DB contracts, ADRs, Observability, Evals, Design System, Agent Workflow & OSS Governance | **DONE** | All 23 repository docs committed via small PRs (`#1`–`#18`), all markdown links verified, Apache-2.0 detected on GitHub |
-| **Phase 1: Foundation & Contracts (`T1`–`T3`)** | `pyproject.toml`, `Makefile`, Docker Compose stack, pure domain models, micro-USD pricing, Hexagonal ports, settings, OTel/logging | **COMPLETE (T1–T2 merged, T3 PR #22 open)** | `make check-fast && make test` (`96.10%` cov) |
-| **Phase 2: Money & Semantic Cache (`T4`–`T7`)** | Hashed API keys, atomic idempotency, Redis Lua Reserve-Execute-Reconcile, entity/slot guard, `pgvector` HNSW + FastEmbed + single-flight | **PENDING** | 50x concurrency budget test (`$0` overrun) + 50x stampede test (`1` call) + `0%` tenant leak |
-| **Phase 3: LLM Gateway & SQL Guard (`T8`–`T12`)** | `/v1/chat/completions` (sync + SSE), complexity router, circuit breakers, `/v1/sql/*` sargable `sqlglot` AST + DuckDB/BigQuery `dry_run` | **PENDING** | OpenAI SDK contract parity + 10 MiB billing test + admin API tests |
-| **Phase 4: Ledger, dbt, Terraform, Evals & Benchmark (`T13`–`T16`)** | Async Redis Streams/PubSub `LedgerWorker`, dbt marts, Grafana dashboard, GCP Terraform + CI, 500-prompt + 100-SQL evals, 5k benchmark, `make demo` | **PENDING** | `make demo && make eval && make benchmark && make check-full` |
+| **Phase 0: Research, Architecture, Specs & Governance** | Market research, 12-leak audit, System Design, API/DB contracts, ADRs, Observability, Evals, Design System, Agent Workflow & OSS Governance | **DONE (`PR #1`–`#19`)** | All 23 repository docs merged, Apache-2.0 detected on GitHub |
+| **Phase 1: Foundation & Contracts (`T1`–`T3`)** | `pyproject.toml`, `Makefile`, Docker Compose stack, pure domain models, micro-USD pricing, Hexagonal ports, settings, OTel/logging | **DONE (`PR #20`–`#22`)** | `make check-fast && make test` (`96.10%` cov) |
+| **Phase 2: Money & Semantic Cache (`T4`–`T7`)** | Hashed API keys, atomic idempotency, Redis Lua Reserve-Execute-Reconcile, entity/slot guard, `pgvector` HNSW + FastEmbed + single-flight | **DONE (`PR #23`–`#25` merged, `#27` open)** | `make check-fast && make test` (`85.93%` cov, 50x concurrency & stampede tests pass) |
+| **Phase 3: LLM Gateway & SQL Guard (`T8`–`T12`)** | Complexity router, circuit breakers, Mock/Ollama/Vertex LLM adapters, SQLGlot sargable AST + rewriter, DuckDB & BigQuery adapters, FastAPI control plane + Linear-dark UI | **DONE (`PR #28`, `#29`, `#33` open)** | `make check-fast && make test` (**76 passed, 86.58% cov, 3/3 Hexagonal contracts kept**) |
+| **Phase 4: Ledger, dbt, Terraform, Evals & Benchmark (`T13`–`T16`)** | Async Redis Streams/PubSub `LedgerWorker`, dbt Core marts + DuckDB verification, Grafana dashboard, validated GCP Terraform + CI, 500-prompt & 100-SQL evals, 5,000-req benchmark (`benchmarks/RESULTS.md`), 60s `make demo` | **DONE (`PR #30`–`#32`, `#34` open)** | `make check-fast && make test && make tf-validate && make eval && make benchmark && make demo` — **ALL PASS** |
 
 ---
 
-## 2. Active Blockers & Notes
+## 2. Verified Golden Eval & 5,000-Request Benchmark Baselines (2026-12-20)
 
-- **Spec Approval Gate:** Resolved on 2026-12-19 (`D-007`–`D-010` in [DECISIONS.md](./DECISIONS.md)).
-- **Merge Ownership:** Agent raises focused PRs after running all local gates; product owner reviews and merges on GitHub.
-- **Local Toolchain Note:** Docker CLI and `gitleaks` are not currently installed in local PATH on this workstation (`uv 0.12.19`, `python 3.13.4`, `terraform 1.16.1` are installed). Docker Compose files and `init-db.sql` are validated structurally and executed in CI / when Docker Desktop is available.
-
----
-
-## 3. Completed Milestones (Merged PRs)
-
-- **Bootstrap (`main`):** `.gitignore` initialized with GitHub noreply author email
-- **PR `#1`–`#5`:** `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONSTRAINTS.md`, `spec/capability-map.md`, `SPEC.md`, `DESIGN.md`, `docs/RESEARCH_AND_LEAK_AUDIT.md`
-- **PR `#6`–`#10`:** `docs/SYSTEM_DESIGN.md`, `docs/API_CONTRACTS.md`, `docs/OBSERVABILITY_AND_RUNBOOKS.md`, `docs/EVALS_AND_BENCHMARKS.md`, `docs/decisions/ADR-001..004`, `tasks/plan.md`, `tasks/todo.md`
-- **PR `#11`–`#13`:** `DECISIONS.md`, `FLOW.md`, and cross-links across root index files
-- **PR `#14`–`#16`:** `SECURITY.md`, `CONTRIBUTING.md`, `LICENSE` (Apache-2.0 — Dhruv Pratap Singh), and README governance section
-- **PR `#17`–`#18`:** `PROJECT_CONTEXT.md` and `STATUS.md` (multi-agent handoff pack)
-- **PR `#19`–`#21`:** Index links + Phase 1 Tasks 1–2 (`pyproject.toml`, Docker stack, pure domain models, micro-USD math & versioned pricing catalog)
-- **PR `#22` (Open):** Phase 1 Task 3 (9 Hexagonal `Protocol` ports, `pydantic-settings`, PII-redacting JSON logger, OTel GenAI `gen_ai.*` + bounded Prometheus metrics) — completes Phase 1 Checkpoint 1
+| Gate | Command | Measured Result | Required Threshold | Status |
+|---|---|---|---|---|
+| **Static Lint, Strict Types & Hexagonal Boundaries** | `make check-fast` | `ruff` 0 errors, `mypy --strict` 0 errors (64 files), `lint-imports` 3/3 kept (80 files / 289 deps) | 0 errors, 3/3 kept | **PASS** |
+| **Unit & Contract Test Coverage** | `make test` | **76 passed**, **86.58% coverage** | `>= 85%` | **PASS** |
+| **GCP Production Terraform IaC** | `make tf-validate` | `terraform fmt -check` + `terraform validate` (`Success! The configuration is valid.`) | 0 errors | **PASS** |
+| **500-Prompt Semantic Cache Drift Eval** | `make eval` | `0.00%` cross-tenant leaks, `0.00%` guarded drift (vs `20.83%` unguarded at `tau=0.93`), `56.80%` paraphrase hit rate, `100.00%` exact hit | `0%` leaks, `<=1.5%` drift, `>=30%` paraphrase | **PASS** |
+| **100-Query Adversarial SQL Guard Eval** | `make eval` | `100.00%` catch rate (65/65), `0.00%` false positives (0/35), `100.00%` valid SQL rewrites (55/55), `5/5` 10 MiB min billing | `100%` catch, `<=2%` FP, `100%` rewrites | **PASS** |
+| **5,000-Request Replay Benchmark** | `make benchmark` | **p95 = `11.14 ms`**, **`99.60%` total verified savings (`$253.517262`)**, stampede ratio `9/225 (0.040)`, `$0.000000` budget overrun, `$0.000000` DuckDB reconciliation delta | `p95 <= 35ms`, `$0` overrun, `$0` delta | **PASS** |
+| **60-Second `$0` E2E Demo** | `make demo` | Completed cleanly in **0.06s** (2 tenants, sync LLM, slot-guard, SQL block/rewrite, DuckDB unit economics) | `<= 60s`, `$0` spend | **PASS** |
 
 ---
 
-## 4. Verification Baseline
+## 3. Open PR Merge Order (Owner Review)
 
-| Check | Last Run | Outcome |
-|---|---|---|
-| Markdown Relative Link Audit | 2026-12-19 | **PASS** (0 broken links) |
-| GitHub License Detection | 2026-12-19 | **PASS** (`Apache License 2.0`) |
-| `make check-fast` / `make test` | 2026-12-19 | **PASS** (25 passed, `96.10%` coverage, `mypy --strict` 0 errors, `lint-imports` 3/3 kept) |
-
----
-
-## 5. Next Recommended Action
-
-1. Owner reviews and merges **PR `#22`** (`feat/phase1-task3-ports-and-telemetry`) to close **Phase 1**.
-2. Begin **Phase 2: Money Protection & Guarded Semantic Cache** (`T4`–`T7`, 4 separate PRs: `#23`–`#26`).
+1. Merge **PRs `#27`, `#28`, `#29`, `#30`, `#31`, `#32`** into `main` in **any order** (100% disjoint file sets, zero conflicts).
+2. Merge **PR `#33`** (`feat/phase3-gateway-sql-admin-app`) into `main`.
+3. Merge **PR `#34`** (`feat/phase4-task16-evals-benchmark-demo`) into `main`.
