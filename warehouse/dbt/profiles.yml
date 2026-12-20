@@ -1,0 +1,15 @@
+aegis_finops:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../../data/finops.duckdb') }}"
+      threads: 4
+    gcp:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID', 'aegis-finops-dev') }}"
+      dataset: "{{ env_var('BQ_DATASET', 'finops_ledger') }}"
+      location: "{{ env_var('GCP_REGION', 'us-central1') }}"
+      threads: 4
+      timeout_seconds: 300
