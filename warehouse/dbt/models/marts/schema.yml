@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: fct_llm_spend
+    description: "Daily LLM spend, token totals, cache hit counts, and exact micro-USD savings."
+    columns:
+      - name: event_date
+        tests: [not_null]
+      - name: tenant_id
+        tests: [not_null]
+      - name: total_cost_micro_usd
+        tests: [not_null]
+  - name: fct_warehouse_scans
+    description: "Daily SQL guard verdicts, scanned bytes, and prevented warehouse scan spend."
+    columns:
+      - name: event_date
+        tests: [not_null]
+      - name: tenant_id
+        tests: [not_null]
+      - name: verdict
+        tests: [not_null]
+  - name: mart_tenant_unit_economics
+    description: "Executive tenant and feature-tag unit economics combining LLM + SQL FinOps."
+    columns:
+      - name: event_date
+        tests: [not_null]
+      - name: tenant_id
+        tests: [not_null]
+      - name: feature_tag
+        tests: [not_null]
+      - name: total_cost_micro_usd
+        tests: [not_null]

@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: finops_raw
+    description: "Immutable idempotent raw FinOps ledger tables populated by LedgerWorker."
+    tables:
+      - name: raw_llm_events
+        description: "One row per settled LLM gateway completion or cache hit."
+      - name: raw_sql_events
+        description: "One row per analyzed or executed warehouse SQL query."
