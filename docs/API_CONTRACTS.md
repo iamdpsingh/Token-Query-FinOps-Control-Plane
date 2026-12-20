@@ -104,10 +104,11 @@ Drop-in compatible with the OpenAI Python/JS SDK (`base_url="http://localhost:80
   "request_id": "req_01JFK...",
   "verdict": "BLOCKED",
   "dialect": "bigquery",
-  "estimated_bytes_scanned": 429496729600,
-  "billable_bytes": 429496729600,
-  "estimated_cost_usd": "2.441406",
-  "max_allowed_query_usd": "0.500000",
+  "estimated_bytes": 536870912000,
+  "billable_bytes": 536870912000,
+  "estimated_micro_usd": 3051758,
+  "estimated_usd": "3.051758",
+  "max_allowed_usd": "0.250000",
   "violations": [
     {
       "rule_id": "NON_SARGABLE_PARTITION_FILTER",
@@ -131,19 +132,20 @@ Drop-in compatible with the OpenAI Python/JS SDK (`base_url="http://localhost:80
 
 ---
 
-### 2.3 Control Plane Admin & Analytics Endpoints (`/v1/admin/*` & `/v1/analytics/*`)
+### 2.3 Control Plane Admin, Analytics & Playground Endpoints (`/v1/admin/*`, `/v1/analytics/*`, `/`)
 
-All Admin endpoints require `Authorization: Bearer <ADMIN_API_KEY>`. All list endpoints support pagination (`?page=1&pageSize=20`).
+All Admin endpoints require `X-Admin-API-Key: <ADMIN_API_KEY>` (constant-time `hmac.compare_digest` verification, completely separate from tenant `Authorization: Bearer fcp_live_...` keys).
 
 | Method & Path | Purpose |
 |---|---|
-| `POST /v1/admin/tenants` | Create tenant with `monthly_cap_usd`, `rpm_limit`, `tpm_limit`, `max_sql_query_usd`, `cache_threshold`, `degraded_budget_mode` |
-| `PATCH /v1/admin/tenants/{tenant_id}` | Partial update of budget cap, rate limits, cache threshold, or routing policy |
-| `POST /v1/admin/tenants/{tenant_id}/keys` | Mint new API key (returns plaintext secret **once**; stores SHA-256 hash only) |
-| `DELETE /v1/admin/tenants/{tenant_id}/keys/{key_id}` | Immediately revoke API key and evict from Redis auth cache |
-| `DELETE /v1/admin/tenants/{tenant_id}/cache` | Purge all L1 + L2 semantic cache entries for a tenant |
-| `GET /v1/analytics/unit-economics?tenantId=...&month=2026-12` | Query unified `mart_tenant_unit_economics` (LLM spend, SQL spend, cache savings, router savings, blocked SQL savings, cost per 1k requests) |
-| `GET /healthz` / `GET /readyz` | Liveness and dependency readiness probes (Redis, Postgres, Warehouse) |
+| `GET /` | Linear-dark Playground & Policy Console UI (1-click team/key setup, AI & SQL testing, live ledger & CSV export) |
+| `POST /v1/admin/tenants` | Upsert tenant policy (`monthly_cap_usd`, `rpm_limit`, `tpm_limit`, `max_sql_query_usd`, `cache_similarity_tau`, `degraded_budget_mode`) |
+| `POST /v1/admin/tenants/{tenant_id}/keys` | Mint new API key (returns plaintext `fcp_live_...` secret **once**; stores SHA-256 hash only) |
+| `DELETE /v1/admin/tenants/{tenant_id}/keys/{key_id}` | Immediately revoke API key and evict from auth cache |
+| `DELETE /v1/admin/tenants/{tenant_id}/cache` (also `POST /v1/admin/cache/purge`) | Purge all L1 + L2 semantic cache entries for a tenant |
+| `POST /v1/admin/ledger/flush` | Manually drain pending async ledger outbox batches into DuckDB/warehouse |
+| `GET /v1/analytics/unit-economics?tenant_id=...` | Query unified spend & savings breakdown (LLM spend, SQL spend, cache hits, blocked SQL savings) |
+| `GET /healthz` / `GET /readyz` | Liveness and dependency readiness probes (cloud provider, LLM backend, warehouse dialect, cache CB state) |
 | `GET /metrics` | Prometheus scrape endpoint (bounded-cardinality RED/USE + `gen_ai.*` metrics) |
 
 ---

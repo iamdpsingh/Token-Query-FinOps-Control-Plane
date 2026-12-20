@@ -1,8 +1,8 @@
 # STATUS.md — Live Project Status & Session Handoff Log
 
 > **Last Updated:** 2026-12-20  
-> **Active Branch / Default:** `feat/phase4-task16-evals-benchmark-demo` (PRs `#27`–`#34` open for merge into `main`)  
-> **Current Phase:** **All 4 Phases (T1–T16) Complete — Ready for Final PR Review & Merge**
+> **Active Branch / Default:** `main` (V1 Release Ready — PRs `#1`–`#34` merged, final V1 packaging & docs PRs `#35`–`#36` open)  
+> **Current Phase:** **V1 Complete & Release Ready (`T1`–`T16` + Production Dockerfile + Non-Technical Integration Setup Guide)**
 
 ---
 
@@ -32,8 +32,8 @@
 
 ---
 
-## 3. Open PR Merge Order (Owner Review)
+## 3. Open PRs (V1 Final Release Readiness)
 
-1. Merge **PRs `#27`, `#28`, `#29`, `#30`, `#31`, `#32`** into `main` in **any order** (100% disjoint file sets, zero conflicts).
-2. Merge **PR `#33`** (`feat/phase3-gateway-sql-admin-app`) into `main`.
-3. Merge **PR `#34`** (`feat/phase4-task16-evals-benchmark-demo`) into `main`.
+- **PR `#1`–`#34`:** All merged onto `main` with 100% green GitHub Actions CI (`ruff`, `mypy --strict`, `lint-imports`, `pytest >= 85%`, `gitleaks`, `osv-scanner` 0 CVEs, `terraform validate`, Golden Evals, benchmark).
+- **PR `#35` (`feat/v1-packaging-headers-and-ui`):** Production multi-stage `Dockerfile` + `.dockerignore`, API contract header parity (`X-Request-Id`, `X-FinOps-Budget-Remaining-USD`, `X-FinOps-Gateway-Overhead-Ms`), `DELETE /v1/admin/tenants/{tenant_id}/cache`, DuckDB disk persistence, and upgraded no-code Playground Console with CSV export.
+- **PR `#36` (`docs/v1-release-reconciliation-and-setup-guide`):** Complete Non-Technical Running, Saving & Integration Setup Guide ([docs/SETUP_AND_INTEGRATION_GUIDE.md](./docs/SETUP_AND_INTEGRATION_GUIDE.md)) and full V1 doc-vs-code reconciliation across `SPEC.md`, `CONSTRAINTS.md`, `PROJECT_CONTEXT.md`, `DECISIONS.md`, `docs/API_CONTRACTS.md`, `README.md`, and `STATUS.md`.

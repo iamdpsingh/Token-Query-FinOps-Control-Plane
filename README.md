@@ -33,6 +33,7 @@ All architecture, research, specifications, ADRs, and agent governance contracts
 
 | Document | Purpose |
 |---|---|
+| **[docs/SETUP_AND_INTEGRATION_GUIDE.md](./docs/SETUP_AND_INTEGRATION_GUIDE.md)** | **Start Here:** Plain-English 3-minute setup, visual Web Console walkthrough, CSV/DuckDB saving, OpenAI/SQL integration recipes, and <30-min GCP deployment |
 | [AGENTS.md](./AGENTS.md) & [CLAUDE.md](./CLAUDE.md) | Persistent engineering operating contract, Hexagonal boundary rules, commands, and session handoff protocol |
 | [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md) & [STATUS.md](./STATUS.md) | Compact multi-agent onboarding context pack and live phase/blocker/handoff status tracker |
 | [CONSTRAINTS.md](./CONSTRAINTS.md) | Mechanically enforced quality bar (static types, lint, secrets, coverage, Semgrep, OSV, Terraform, Golden Eval gates) |

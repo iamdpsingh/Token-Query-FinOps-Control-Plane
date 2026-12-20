@@ -1,6 +1,6 @@
 # CONSTRAINTS.md — Mechanically Enforced Quality Contract
 
-Last reviewed: 2026-12-18 by Principal Architect (Initial V1 Baseline)
+Last reviewed: 2026-12-20 by Principal Architect (V1 Release Gate — Measured Baselines Locked)
 
 > **Rule:** Every agent and contributor MUST read this file before writing code. **This file does not get weakened to make a change pass.** Tightening a threshold is encouraged; loosening one requires an explicit PR review and a dated row in the **Exceptions** table below.
 
@@ -57,15 +57,15 @@ Every row below names the exact command that produces the verdict, the pass/fail
 
 ## 4. Measured, Not Yet Enforced (Ratchets)
 
-Once Phase 1 establishes baseline code, record actual measured values here; every subsequent PR must not regress beyond a `0.5%` ratchet tolerance.
+Measured V1 baselines recorded on 2026-12-20 from `make test` and `make benchmark` ([benchmarks/RESULTS.md](./benchmarks/RESULTS.md)); every subsequent PR must not regress beyond a `0.5%` ratchet tolerance.
 
-| Metric | Baseline (Pre-Code) | Direction | Checked By |
+| Metric | V1 Measured Baseline (2026-12-20) | Direction | Checked By |
 |---|---|---|---|
-| Overall repository line coverage | `TBD (set at Phase 1 Checkpoint)` | Must not fall | `pytest --cov` |
-| Gateway p95 cache-hit overhead (ms) | `TBD (target ≤ 25ms)` | Must not grow > 10% | `benchmarks/run_benchmark.py` |
-| Gateway p95 cache-miss overhead (ms) | `TBD (target ≤ 35ms)` | Must not grow > 10% | `benchmarks/run_benchmark.py` |
-| Docker image size (control-plane) | `TBD (target ≤ 450 MB)` | Must not grow > 15% | `docker images` in CI |
-| Simulated monthly cost savings (%) | `TBD (target ≥ 35%)` | Must not fall > 2% | `benchmarks/run_benchmark.py` |
+| Overall repository line coverage | **`86.61%`** (76 unit + contract tests passing) | Must not fall | `make test` (`pytest --cov`) |
+| Gateway p95 cache-hit overhead (ms) | **`0.06 ms` (`HIT_L1`) / `11.93 ms` (`HIT_SEMANTIC`)** (target ≤ 25ms) | Must not grow > 10% | `benchmarks/run_benchmark.py` |
+| Gateway p95 cache-miss overhead (ms) | **`12.07 ms` (`MISS`) / `11.14 ms` overall** (target ≤ 35ms) | Must not grow > 10% | `benchmarks/run_benchmark.py` |
+| Docker image size (control-plane) | `Pending first docker build in CI` (target ≤ 450 MB; multi-stage `Dockerfile` added) | Must not grow > 15% | `docker images` in CI |
+| Simulated monthly cost savings (%) | **`99.60%`** (`$253.517262` saved across 5,000 LLM + SQL requests; target ≥ 35%) | Must not fall > 2% | `benchmarks/run_benchmark.py` |
 
 ---
 
