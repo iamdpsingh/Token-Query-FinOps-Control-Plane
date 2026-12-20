@@ -80,7 +80,7 @@ Now open your browser to: **http://localhost:8000**
 Once **http://localhost:8000** is open:
 
 1. **Step 1 — Create Team Budget & Mint API Key:**
-   - Open your `.env` file and copy the value of `ADMIN_API_KEY` (default local value: `fcp_admin_local_dev_change_me`).
+   - Open your `.env` file and copy the value of `ADMIN_API_KEY` (the local dev value provided in `.env.example`).
    - Paste it into **Admin Key** in the console.
    - Enter a **Team / Tenant ID** (e.g., `marketing_team`), a **Monthly AI Budget Cap** (e.g., `25.00`), and a **Max Cost Per SQL Query** (e.g., `0.25`).
    - Click **Create Team & Mint Key**. Your new `fcp_live_...` key appears automatically in **Active Tenant API Key** — **copy and save it somewhere safe** (like 1Password), because Aegis stores only a one-way SHA-256 hash.
@@ -117,11 +117,12 @@ Once **http://localhost:8000** is open:
 Because Aegis implements the OpenAI Chat Completions API (sync + SSE streaming), you only change `base_url` and `api_key`:
 
 ```python
+import os
 from openai import OpenAI
 
 client = OpenAI(
     base_url="http://localhost:8000/v1",
-    api_key="fcp_live_YOUR_MINTED_KEY",
+    api_key=os.environ["AEGIS_API_KEY"],  # Paste your minted fcp_live key into AEGIS_API_KEY
     default_headers={
         "X-FinOps-Feature-Tag": "customer_support_chat",
         "X-FinOps-Routing-Mode": "auto",  # auto | fast | frontier
@@ -154,10 +155,12 @@ console.log(res.choices[0].message.content);
 
 ### 6.3 Any Language / Automation Tool (`curl` / Zapier / n8n / Make)
 ```bash
+export AEGIS_API_KEY="<paste-your-minted-key>"
+
 # AI Chat Completion with Idempotency-Key (safe against retries)
 curl -X POST http://localhost:8000/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer fcp_live_YOUR_MINTED_KEY" \
+  -H "Authorization: Bearer $AEGIS_API_KEY" \
   -H "Idempotency-Key: req-unique-001" \
   -H "X-FinOps-Feature-Tag: email_drafter" \
   -d '{"model":"auto","messages":[{"role":"user","content":"Draft a polite invoice reminder."}]}'
@@ -165,7 +168,7 @@ curl -X POST http://localhost:8000/v1/chat/completions \
 # Pre-Check a Warehouse SQL Query Before Running It
 curl -X POST http://localhost:8000/v1/sql/analyze \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer fcp_live_YOUR_MINTED_KEY" \
+  -H "Authorization: Bearer $AEGIS_API_KEY" \
   -d '{"sql":"SELECT * FROM events WHERE DATE(event_ts) = '\''2026-12-01'\''","dialect":"bigquery"}'
 ```
 
@@ -195,7 +198,7 @@ Aegis swaps from local mode to full GCP production (Cloud Run + Vertex AI Gemini
    ```
 3. **Store Your Production Admin Key in Secret Manager:**
    ```bash
-   printf '%s' "YOUR_STRONG_ADMIN_KEY" | gcloud secrets versions add aegis-admin-api-key-prod --data-file=-
+   printf '%s' "$ADMIN_API_KEY" | gcloud secrets versions add aegis-admin-api-key-prod --data-file=-
    ```
 4. **Build Production BigQuery Unit-Economics Tables (dbt):**
    ```bash
@@ -210,7 +213,7 @@ Aegis swaps from local mode to full GCP production (Cloud Run + Vertex AI Gemini
 | Variable | Default | Plain-English Meaning |
 |---|---|---|
 | `CLOUD_PROVIDER` | `local` | `local` (\$0 on your laptop/Docker) or `gcp` (Vertex AI + BigQuery + Pub/Sub) |
-| `ADMIN_API_KEY` | `fcp_admin_local_dev_change_me` | Master key for creating teams, minting/revoking keys, and viewing all-team reports — **change in production!** |
+| `ADMIN_API_KEY` | *(set in `.env`)* | Master key for creating teams, minting/revoking keys, and viewing all-team reports — **change in production!** |
 | `LLM_BACKEND` | `mock` | `mock` (instant `$0` deterministic testing), `ollama` (local open models), or `vertex` (GCP) |
 | `DUCKDB_PATH` | `./data/finops_ledger.duckdb` | File path where local spend & savings history is saved on disk |
 | `DEFAULT_CACHE_SIMILARITY_TAU` | `0.93` | Semantic cache match strictness (`0.93` gives `0.00%` guarded drift in our 500-prompt eval) |
