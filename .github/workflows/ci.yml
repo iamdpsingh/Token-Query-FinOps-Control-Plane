@@ -1,0 +1,86 @@
+name: Aegis FinOps CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-tests:
+    name: Lint, Strict Types, Hexagonal Boundaries & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Sync dependencies
+        run: uv sync --extra dev
+
+      - name: Fast quality checks (ruff, mypy --strict, import-linter)
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+          uv run mypy --strict src tests
+          uv run lint-imports
+
+      - name: Run unit & contract tests (>=85% coverage gate)
+        run: uv run pytest tests/unit tests/contract --cov=src/finops --cov-report=term-missing --cov-fail-under=85
+
+      - name: Run Golden Evals & Benchmark Gate (if present)
+        run: |
+          if [ -f evals/run_cache_eval.py ]; then
+            uv run python evals/run_cache_eval.py --gate
+          fi
+          if [ -f evals/run_sql_eval.py ]; then
+            uv run python evals/run_sql_eval.py --gate
+          fi
+          if [ -f benchmarks/run_benchmark.py ]; then
+            uv run python benchmarks/run_benchmark.py --requests 1000 --max-p95-ms 35 --output /tmp/bench_ci.md
+          fi
+
+  secrets-and-security:
+    name: Secret Scan (gitleaks) & Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks Secret Scan
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | tar -xz -C /tmp gitleaks
+          /tmp/gitleaks dir . --redact --no-banner
+
+      - name: OSV Vulnerability Scanner
+        run: |
+          curl -sSfL https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64 \
+            -o /tmp/osv-scanner
+          chmod +x /tmp/osv-scanner
+          /tmp/osv-scanner scan source --lockfile=uv.lock
+
+  terraform-validate:
+    name: Validate GCP Terraform IaC ($0 spend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: Terraform format check & validate
+        run: |
+          terraform fmt -check -recursive infra/terraform
+          terraform -chdir=infra/terraform/gcp init -backend=false
+          terraform -chdir=infra/terraform/gcp validate
