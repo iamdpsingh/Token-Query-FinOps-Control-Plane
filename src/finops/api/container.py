@@ -118,7 +118,7 @@ def build_container(
         else:
             chosen_llm = MockLLMProvider()
 
-        resolved_db = duckdb_path if duckdb_path is not None else ":memory:"
+        resolved_db = duckdb_path if duckdb_path is not None else cfg.duckdb_path
         duckdb_client = DuckDBWarehouseClient(db_path=resolved_db, catalog=sql_catalog)
         warehouse = duckdb_client
         primary_publisher = ledger_queue
