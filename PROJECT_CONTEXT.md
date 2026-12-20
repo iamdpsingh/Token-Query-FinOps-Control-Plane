@@ -9,7 +9,7 @@
 - **Product:** **Aegis — Token & Query FinOps Control Plane** (`Token-Query-FinOps-Control-Plane`)
 - **Owner:** Dhruv Pratap Singh ([@iamdpsingh](https://github.com/iamdpsingh)) · License: Apache-2.0
 - **Core Value Prop:** Self-hostable, **100% local-first (\$0 Docker Compose)** and **<30-minute GCP-portable** control plane unifying **LLM Token Governance** (OpenAI/Vertex gateway, tenant-isolated semantic caching, complexity routing, atomic hard caps) and **Data Warehouse SQL Cost Interception** (`sqlglot` sargable AST + DuckDB/BigQuery `dry_run`) into one **dbt Tenant Unit-Economics Ledger**.
-- **Current Stage:** Phase 0 (Documentation, Leak Audit, Specs, ADRs, Governance) complete; Phase 1 code gated on approving `Q-001`–`Q-003` in [DECISIONS.md](./DECISIONS.md).
+- **Current Stage:** **V1 Complete & Release Ready (`T1`–`T16` shipped)** — `make check-fast`, `make test` (`86.61%` cov), `make eval` (`0.00%` leaks, `0.00%` guarded drift, `100%` SQL catch), `make benchmark` (`p95 = 11.14 ms`, `99.60%` savings), `make demo` (`0.06s`), `make tf-validate`, and GitHub Actions CI (`gitleaks` + `osv-scanner` 0 CVEs) all green.
 
 ---
 
@@ -37,6 +37,7 @@
 
 | Need | Exact File |
 |---|---|
+| Plain-English running, saving & integration setup guide | [docs/SETUP_AND_INTEGRATION_GUIDE.md](./docs/SETUP_AND_INTEGRATION_GUIDE.md) |
 | Engineering rules, style, commands, PR cadence | [AGENTS.md](./AGENTS.md) |
 | Mechanically enforced lint/test/security/eval gates | [CONSTRAINTS.md](./CONSTRAINTS.md) |
 | Current milestone, blockers & next task | [STATUS.md](./STATUS.md) |

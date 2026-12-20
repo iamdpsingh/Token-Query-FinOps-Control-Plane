@@ -1,8 +1,8 @@
 # Spec: Aegis — Token & Query FinOps Control Plane — V1
 
-> **Status:** Proposed — Pending Human Review & Approval before Phase 2 / Code Implementation begins.  
+> **Status:** V1 Complete & Verified (2026-12-20 — All 4 Phases `T1`–`T16` merged & CI green; see [STATUS.md](./STATUS.md) and [benchmarks/RESULTS.md](./benchmarks/RESULTS.md)).  
 > **Capability Map:** [spec/capability-map.md](./spec/capability-map.md)  
-> **Companion Docs:** [docs/RESEARCH_AND_LEAK_AUDIT.md](./docs/RESEARCH_AND_LEAK_AUDIT.md) · [docs/SYSTEM_DESIGN.md](./docs/SYSTEM_DESIGN.md) · [docs/API_CONTRACTS.md](./docs/API_CONTRACTS.md) · [CONSTRAINTS.md](./CONSTRAINTS.md)
+> **Companion Docs:** [docs/SETUP_AND_INTEGRATION_GUIDE.md](./docs/SETUP_AND_INTEGRATION_GUIDE.md) · [docs/RESEARCH_AND_LEAK_AUDIT.md](./docs/RESEARCH_AND_LEAK_AUDIT.md) · [docs/SYSTEM_DESIGN.md](./docs/SYSTEM_DESIGN.md) · [docs/API_CONTRACTS.md](./docs/API_CONTRACTS.md) · [CONSTRAINTS.md](./CONSTRAINTS.md)
 
 ---
 
@@ -149,8 +149,9 @@ Explicitly excluded from V1 to protect scope and quality:
 
 ---
 
-## 10. Open Questions (Resolve Before Phase 1 Code)
+## 10. Open Questions (Resolved for V1)
 
-1. **Admin Dashboard Surface for V1:** Should V1 include **only pre-provisioned Grafana dashboards + REST Admin API**, OR also a **lightweight minimal Admin/Playground web UI** styled strictly with `DESIGN.md` (Linear dark theme) for live demos? *(Recommended: Pre-provisioned Grafana for telemetry/FinOps charts + a crisp single-page Playground/Policy Console served cleanly via FastAPI/React or Vite for instant buyer/recruiter demos.)*
-2. **Local LLM Upstream Default:** Should `make demo` default to a **deterministic zero-dependency Mock LLM provider** (fast, 100% reproducible CI, works without downloading 4 GB Ollama weights) with an **optional `LLM_BACKEND=ollama`** profile for local real-model testing? *(Recommended: Yes — deterministic mock by default for 60s `make demo` & CI, Ollama as opt-in profile.)*
-3. **Default Degraded Mode When Redis Is Unavailable:** Should a Redis outage default to **`fail_closed` (HTTP 503)** for tenants with hard spend caps (safest for FinOps money protection) and **`fail_open`** for semantic cache lookups? *(Recommended: Yes — cache always fails open to upstream; hard-cap budget enforcement fails closed unless tenant explicitly configures `degraded_budget_mode=local_fallback`.)*
+All three pre-implementation questions were formally resolved on 2026-12-19 and locked in [DECISIONS.md](./DECISIONS.md):
+1. **Admin Dashboard Surface (`D-007`):** Shipped both the pre-provisioned Linear-dark Grafana dashboard (`infra/docker/grafana/dashboards/finops_overview.json`) and the interactive single-page Playground & Policy Console at `GET /` (`src/finops/api/ui.py`) with 1-click team/key setup and CSV export.
+2. **Local LLM Upstream Default (`D-008`):** Shipped deterministic zero-dependency `MockLLMProvider` by default for 60s `make demo` & CI, with `LLM_BACKEND=ollama` opt-in support (`OllamaLLMProvider`).
+3. **Default Degraded Mode When Redis Is Unavailable (`D-009`):** Enforced `fail_closed` (`HTTP 503`) by default for hard-cap budgets (with per-tenant opt-in `degraded_budget_mode=local_fallback`) and `fail_open` (`BYPASS_DEGRADED`) for semantic cache lookups.

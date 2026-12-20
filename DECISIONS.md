@@ -58,3 +58,4 @@ These decisions are explicitly authorized by the project blueprint and user dire
 
 - **2026-12-18:** Initialized `DECISIONS.md` capturing locked V1 boundaries (`D-001`–`D-006`), proposed architecture decisions (`P-001`–`P-006`), working assumptions, ADR index, and Phase 1 approval gate questions (`Q-001`–`Q-003`).
 - **2026-12-19:** Product owner authorized Phase 1 build with recommended defaults (`D-007`–`D-010`) and switched GitHub workflow to agent-raised PRs merged by owner.
+- **2026-12-20:** Completed all 4 Phases (`T1`–`T16`), patched `pytest` CVE (`GHSA-6w46-j5rx-g56g` -> `9.2.0`), added production multi-stage `Dockerfile`, reconciled all docs with shipped V1 contracts, and published the Non-Technical & Integration Setup Guide (`docs/SETUP_AND_INTEGRATION_GUIDE.md`).
