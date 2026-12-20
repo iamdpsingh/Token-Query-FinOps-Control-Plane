@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_llm_events
+    description: "Cleaned and typed LLM gateway ledger events."
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+      - name: tenant_id
+        tests: [not_null]
+      - name: cost_micro_usd
+        tests: [not_null]
+  - name: stg_sql_events
+    description: "Cleaned and typed SQL guard and execution ledger events."
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+      - name: tenant_id
+        tests: [not_null]
+      - name: verdict
+        tests:
+          - accepted_values:
+              values: ["ALLOWED", "WARN", "BLOCKED"]
