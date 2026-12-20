@@ -20,7 +20,7 @@ async def run_demo() -> None:
     print("=== Aegis — Token & Query FinOps Control Plane ($0 Local E2E Demo) ===\n")
 
     settings = Settings(cloud_provider="local", admin_api_key=SecretStr(ADMIN_KEY))
-    container = build_container(settings)
+    container = build_container(settings, duckdb_path=":memory:")
     app = create_app(settings=settings, container=container)
     admin_hdr = {"X-Admin-API-Key": ADMIN_KEY}
 

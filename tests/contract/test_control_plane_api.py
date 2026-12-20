@@ -21,7 +21,7 @@ def _make_app(*, llm_provider: MockLLMProvider | None = None) -> httpx.AsyncClie
         cloud_provider="local",
         admin_api_key=SecretStr(ADMIN_KEY),
     )
-    container = build_container(settings, llm_provider=llm_provider)
+    container = build_container(settings, llm_provider=llm_provider, duckdb_path=":memory:")
     app = create_app(settings=settings, container=container)
     transport = httpx.ASGITransport(app=app)
     return httpx.AsyncClient(transport=transport, base_url="http://testserver")
@@ -121,8 +121,11 @@ async def test_chat_completions_cache_idempotency_failover_budget_and_sse() -> N
             },
         )
         assert r1.status_code == 200
+        assert r1.headers["X-Request-Id"] == r1.headers["X-FinOps-Request-Id"]
         assert r1.headers["X-FinOps-Cache-Status"] == "MISS"
         assert r1.headers["X-FinOps-Fallback-Used"] == "true"
+        assert "X-FinOps-Gateway-Overhead-Ms" in r1.headers
+        assert "X-FinOps-Budget-Remaining-USD" in r1.headers
 
         # 2. Idempotency replay with same payload -> replayed=true
         r1_replay = await client.post(
@@ -162,14 +165,21 @@ async def test_chat_completions_cache_idempotency_failover_budget_and_sse() -> N
         assert r2.headers["X-FinOps-Cache-Status"] == "HIT_L1"
         assert r2.headers["X-FinOps-Cost-USD"] == "0.000000"
 
-        # 5. Cache purge clears tenant entries
-        purge = await client.post(
+        # 5. Cache purge clears tenant entries (both RESTful DELETE and POST routes)
+        purge = await client.delete(
+            "/v1/admin/tenants/tenant_chat/cache",
+            headers={"X-Admin-API-Key": ADMIN_KEY},
+        )
+        assert purge.status_code == 200
+        assert purge.json()["purged_entries"] >= 1
+
+        purge2 = await client.post(
             "/v1/admin/cache/purge",
             headers={"X-Admin-API-Key": ADMIN_KEY},
             json={"tenant_id": "tenant_chat"},
         )
-        assert purge.status_code == 200
-        assert purge.json()["purged_entries"] >= 1
+        assert purge2.status_code == 200
+        assert purge2.json()["purged_entries"] == 0
 
         # 6. SSE Streaming path
         r_sse = await client.post(
@@ -274,7 +284,7 @@ async def test_sql_analyze_execute_block_and_unit_economics_analytics() -> None:
 @pytest.mark.asyncio
 async def test_stream_mid_flight_disconnect_still_settles_partial_tokens() -> None:
     settings = Settings(cloud_provider="local", admin_api_key=SecretStr(ADMIN_KEY))
-    container = build_container(settings)
+    container = build_container(settings, duckdb_path=":memory:")
     from finops.domain.models import ChatMessage, ChatRequest, TenantPolicy
 
     policy = TenantPolicy(

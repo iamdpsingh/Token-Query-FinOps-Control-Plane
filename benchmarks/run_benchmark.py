@@ -63,7 +63,7 @@ async def run_benchmark(
         cloud_provider="local",
         admin_api_key=SecretStr("fcp_admin_benchmark_local"),
     )
-    container = build_container(settings)
+    container = build_container(settings, duckdb_path=":memory:")
 
     tenants = [
         TenantPolicy(

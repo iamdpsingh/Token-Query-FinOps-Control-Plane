@@ -382,6 +382,16 @@ def build_router() -> APIRouter:
         purged = await _container(request).cache_service.purge_tenant(body.tenant_id)
         return {"tenant_id": body.tenant_id, "purged_entries": purged}
 
+    @router.delete("/v1/admin/tenants/{tenant_id}/cache")
+    async def admin_delete_tenant_cache(
+        request: Request,
+        tenant_id: str,
+        x_admin_api_key: str | None = Header(default=None, alias="X-Admin-API-Key"),
+    ) -> dict[str, Any]:
+        _require_admin(request, x_admin_api_key)
+        purged = await _container(request).cache_service.purge_tenant(tenant_id)
+        return {"tenant_id": tenant_id, "purged_entries": purged}
+
     @router.post("/v1/admin/ledger/flush")
     async def admin_flush_ledger(
         request: Request,

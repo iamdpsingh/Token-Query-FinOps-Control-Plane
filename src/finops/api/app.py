@@ -65,6 +65,7 @@ def create_app(
             status_code=response.status_code,
             duration_s=duration_s,
         )
+        response.headers.setdefault("X-Request-Id", req_id)
         response.headers.setdefault("X-FinOps-Request-Id", req_id)
         return response
 

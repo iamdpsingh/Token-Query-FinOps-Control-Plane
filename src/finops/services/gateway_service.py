@@ -95,17 +95,24 @@ class GatewayService:
         route_tier: RouteTier,
         cost_micro_usd: int,
         saved_micro_usd: int,
+        budget_remaining_micro_usd: int,
         overhead_ms: float,
         fallback_used: bool,
     ) -> dict[str, str]:
+        overhead_str = f"{overhead_ms:.2f}"
         return {
+            "X-Request-Id": request_id,
             "X-FinOps-Request-Id": request_id,
             "X-FinOps-Cache-Status": cache_status.value,
             "X-FinOps-Routed-Model": routed_model,
             "X-FinOps-Route-Tier": route_tier.value,
             "X-FinOps-Cost-USD": micro_usd_to_usd_str(cost_micro_usd),
             "X-FinOps-Saved-USD": micro_usd_to_usd_str(saved_micro_usd),
-            "X-FinOps-Overhead-Ms": f"{overhead_ms:.2f}",
+            "X-FinOps-Budget-Remaining-USD": micro_usd_to_usd_str(
+                max(0, budget_remaining_micro_usd)
+            ),
+            "X-FinOps-Gateway-Overhead-Ms": overhead_str,
+            "X-FinOps-Overhead-Ms": overhead_str,
             "X-FinOps-Fallback-Used": "true" if fallback_used else "false",
         }
 
@@ -173,7 +180,7 @@ class GatewayService:
                 CacheStatus.HIT_L1,
                 CacheStatus.HIT_SEMANTIC,
             }:
-                await self._budget.reconcile(handle=handle, actual_micro_usd=0)
+                remaining_after = await self._budget.reconcile(handle=handle, actual_micro_usd=0)
                 settled = True
                 overhead_ms = (time.perf_counter() - t_start) * 1000.0
                 baseline_micro_usd = lookup.entry.baseline_micro_usd
@@ -199,6 +206,7 @@ class GatewayService:
                     cost_micro_usd=0,
                     baseline_micro_usd=baseline_micro_usd,
                     saved_micro_usd=saved_micro_usd,
+                    budget_remaining_micro_usd=remaining_after,
                     savings_source="semantic_cache",
                     overhead_ms=overhead_ms,
                     fallback_used=False,
@@ -228,7 +236,7 @@ class GatewayService:
                 )
                 if coalesced_status is CacheStatus.HIT_L1 and not captured:
                     # Follower coalesced onto an in-flight leader -> zero upstream spend!
-                    await self._budget.reconcile(handle=handle, actual_micro_usd=0)
+                    remaining_sf = await self._budget.reconcile(handle=handle, actual_micro_usd=0)
                     settled = True
                     overhead_ms = (time.perf_counter() - t_start) * 1000.0
                     zero_usage = TokenUsage(input_tokens=0, output_tokens=0)
@@ -252,6 +260,7 @@ class GatewayService:
                         cost_micro_usd=0,
                         baseline_micro_usd=entry.baseline_micro_usd,
                         saved_micro_usd=entry.baseline_micro_usd,
+                        budget_remaining_micro_usd=remaining_sf,
                         savings_source="semantic_cache",
                         overhead_ms=overhead_ms,
                         fallback_used=False,
@@ -273,7 +282,9 @@ class GatewayService:
                 usage=upstream_resp.usage,
             )
             saved_micro_usd = max(0, baseline_micro_usd - actual_micro_usd)
-            await self._budget.reconcile(handle=handle, actual_micro_usd=actual_micro_usd)
+            remaining_miss = await self._budget.reconcile(
+                handle=handle, actual_micro_usd=actual_micro_usd
+            )
             settled = True
 
             total_ms = (time.perf_counter() - t_start) * 1000.0
@@ -294,6 +305,7 @@ class GatewayService:
                 cost_micro_usd=actual_micro_usd,
                 baseline_micro_usd=baseline_micro_usd,
                 saved_micro_usd=saved_micro_usd,
+                budget_remaining_micro_usd=remaining_miss,
                 savings_source="smart_router" if saved_micro_usd > 0 else None,
                 overhead_ms=overhead_ms,
                 fallback_used=fallback_used,
@@ -335,7 +347,7 @@ class GatewayService:
             CacheStatus.HIT_L1,
             CacheStatus.HIT_SEMANTIC,
         }:
-            await self._budget.reconcile(handle=handle, actual_micro_usd=0)
+            remaining_stream_hit = await self._budget.reconcile(handle=handle, actual_micro_usd=0)
             overhead_ms = (time.perf_counter() - t_start) * 1000.0
             entry = lookup.entry
             headers = self._build_headers(
@@ -345,6 +357,7 @@ class GatewayService:
                 route_tier=RouteTier.CACHED,
                 cost_micro_usd=0,
                 saved_micro_usd=entry.baseline_micro_usd,
+                budget_remaining_micro_usd=remaining_stream_hit,
                 overhead_ms=overhead_ms,
                 fallback_used=False,
             )
@@ -394,6 +407,7 @@ class GatewayService:
             route_tier=effective_tier,
             cost_micro_usd=0,
             saved_micro_usd=0,
+            budget_remaining_micro_usd=handle.reservation.remaining_micro_usd,
             overhead_ms=pre_stream_overhead_ms,
             fallback_used=use_fallback,
         )
@@ -504,6 +518,7 @@ class GatewayService:
         cost_micro_usd: int,
         baseline_micro_usd: int,
         saved_micro_usd: int,
+        budget_remaining_micro_usd: int,
         savings_source: str | None,
         overhead_ms: float,
         fallback_used: bool,
@@ -543,6 +558,7 @@ class GatewayService:
             route_tier=route_tier,
             cost_micro_usd=cost_micro_usd,
             saved_micro_usd=saved_micro_usd,
+            budget_remaining_micro_usd=budget_remaining_micro_usd,
             overhead_ms=overhead_ms,
             fallback_used=fallback_used,
         )
