@@ -51,29 +51,38 @@ All architecture, research, specifications, ADRs, and agent governance contracts
 
 ---
 
-## Planned Quick Start (Post-Phase 1 Implementation)
+## Quick Start ($0 Local-First)
 
 ```bash
-# 1. Start local $0 infrastructure (Postgres+pgvector, Redis, OTel, Prometheus, Grafana)
-make up
+# 1. Install dependencies with uv
+make sync
 
-# 2. Run 60-second reproducible end-to-end demo (LLM + SQL traffic + dbt marts)
+# 2. Run 60-second reproducible $0 end-to-end demo (LLM + SQL guard + DuckDB unit economics)
 make demo
 
-# 3. Run Golden Evals & 5,000-request replay benchmark
+# 3. Start the interactive API + Linear-dark Playground Console on http://localhost:8000
+make run
+
+# 4. Run Golden Evals & 5,000-request replay benchmark
 make eval
 make benchmark
 
-# 4. Run full quality contract (lint, mypy --strict, gitleaks, pytest, dbt, terraform validate)
-make check-full
+# 5. Run full quality gates (lint, mypy --strict, Hexagonal boundaries, >=85% tests, Terraform validate)
+make check-fast && make test && make tf-validate
 ```
 
 ---
 
-## Current Project Status
+## Verified Benchmark & Evaluation Results
 
-- **Phase 0 (Research, Leak Audit, Architecture, Spec & Agent Workflow Contracts):** **Complete — Ready for Spec Approval**
-- **Phase 1–4 (Code, dbt, Terraform, Evals, Benchmarks):** Pending approval of [SPEC.md](./SPEC.md) open questions.
+See [benchmarks/RESULTS.md](./benchmarks/RESULTS.md) and [STATUS.md](./STATUS.md) for full reproducible outputs:
+
+- **Control-Plane Overhead (5,000-request replay):** `p95 = 11.14 ms` (target `<= 35 ms`)
+- **Total Verified Savings (Cache + Router + Blocked SQL):** `99.60%` (`\$253.517262` saved)
+- **Semantic Cache Eval (500 prompts, `tau=0.93`):** `0.00%` cross-tenant leaks, `0.00%` semantic drift with Entity/Slot Guard (down from `20.83%` unguarded), `56.80%` paraphrase hit rate, `100.00%` exact hit rate
+- **SQL Cost Guard Eval (100 adversarial queries):** `100.00%` violation catch rate (`65/65`), `0.00%` false positives (`0/35`), `100.00%` valid SQL rewrites (`55/55`), `5/5` BigQuery 10 MiB minimum billing checks
+- **Financial & Concurrency Guarantees:** `\$0.000000` hard budget overrun, `9/225` (`0.040`) stampede coalescing ratio, `\$0.000000` Ledger-to-DuckDB reconciliation delta
+- **GCP Production Terraform (`infra/terraform/gcp/`):** Validated cleanly via `terraform fmt -check` and `terraform validate` (`\$0` live spend)
 
 ---
 
