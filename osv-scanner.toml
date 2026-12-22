@@ -1,0 +1,6 @@
+# Time-boxed OSV-Scanner exceptions (every entry MUST mirror CONSTRAINTS.md §6, max 90d expiry)
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-02-20
+reason = "Medium (CVSS 5.7) Pillow ImageMath TIFF divide-by--1 DoS with no upstream fix yet; Aegis never processes images or calls PIL.ImageMath (pillow is only a transitive dependency of optional fastembed text embeddings)."
