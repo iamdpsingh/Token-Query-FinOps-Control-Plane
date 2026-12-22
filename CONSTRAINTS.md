@@ -82,8 +82,6 @@ Before approving any PR or autonomous agent output, verify against `git diff mai
 
 ## 6. Exceptions
 
-*No active exceptions.*
-
 | ID | Rule | Path | Reason | Owner | Expires (Max 90d) |
 |---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| **EX-001** | OSV-Scanner (`GHSA-rr9w-vmjp-9cg9`, Medium CVSS 5.7) | `osv-scanner.toml` (`uv.lock` → `pillow 13.0.0`) | No upstream Pillow fix yet (`FIXED VERSION: --`); Pillow `ImageMath` TIFF processing is never invoked (transitive dep of optional `fastembed` text embeddings only) | `@iamdpsingh` | `2027-02-20` |
